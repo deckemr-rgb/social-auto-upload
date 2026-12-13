@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Masuk · Devanagari Studio</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-body">
+  <!-- Latar asap WebGL (smokey-bg.js) + lapisan buram -->
+  <canvas id="smokey" data-color="#1E40AF" aria-hidden="true"></canvas>
+  <div class="smokey-blur" aria-hidden="true"></div>
+
+  <main class="auth-center">
+    <div class="auth-card glass">
+      <div class="glass-brand">
+        <div class="brand-mark" aria-hidden="true"><img src="logo.png" alt="" /></div>
+        <div>
+          <div class="brand-name">Devanagari Studio</div>
+          <div class="brand-sub">Pusat Publikasi Konten</div>
+        </div>
+      </div>
+
+      <!-- Pendaftaran Owner pertama -->
+      <form id="setup-form" class="auth-step hidden" autocomplete="off">
+        <div class="glass-head">
+          <h2>Inisialisasi Sistem</h2>
+          <p>Belum ada akun pengelola. Buat akun <b>Owner</b> sebagai penanggung jawab utama.</p>
+        </div>
+        <div class="ff">
+          <input id="su-name" name="displayName" required minlength="2" maxlength="60" placeholder=" " />
+          <label for="su-name" data-icon="user">Nama lengkap</label>
+        </div>
+        <div class="ff">
+          <input id="su-user" name="username" required pattern="[a-z0-9._\-]{3,32}" autocapitalize="none" placeholder=" " />
+          <label for="su-user" data-icon="user">Nama pengguna</label>
+          <small>Huruf kecil, angka, titik, minus (3–32 karakter)</small>
+        </div>
+        <div class="ff">
+          <input id="su-pass" name="password" type="password" required minlength="10" autocomplete="new-password" placeholder=" " />
+          <label for="su-pass" data-icon="lock">Kata sandi</label>
+        </div>
+        <div class="ff">
+          <input id="su-pass2" name="password2" type="password" required minlength="10" autocomplete="new-password" placeholder=" " />
+          <label for="su-pass2" data-icon="lock">Konfirmasi kata sandi</label>
+          <small>Minimal 10 karakter, memuat huruf dan angka.</small>
+        </div>
+        <button class="glass-btn">Lanjutkan<span data-icon="arrowRight"></span></button>
+      </form>
+
+      <!-- Masuk -->
+      <form id="login-form" class="auth-step hidden">
+        <div class="glass-head">
+          <h2>Selamat Datang Kembali</h2>
+          <p>Masuk untuk melanjutkan</p>
+        </div>
+        <div class="ff">
+          <input id="li-user" name="username" required readonly data-manual-fill autocomplete="username" autocapitalize="none" placeholder=" " />
+          <label for="li-user" data-icon="user">Nama pengguna</label>
+        </div>
+        <div class="ff">
+          <input id="li-pass" name="password" type="password" required readonly data-manual-fill autocomplete="current-password" placeholder=" " />
+          <label for="li-pass" data-icon="lock">Kata sandi</label>
+        </div>
+        <button type="button" class="glass-forgot" id="forgot-btn">Lupa kata sandi?</button>
+        <button class="glass-btn">Masuk<span data-icon="arrowRight"></span></button>
+      </form>
+
+      <!-- Kode TOTP -->
+      <form id="totp-form" class="auth-step hidden">
+        <div class="glass-head">
+          <h2>Verifikasi Dua Langkah</h2>
+          <p>Masukkan 6 digit kode dari aplikasi autentikator Anda.</p>
+        </div>
+        <div class="ff">
+          <input id="tp-code" name="code" class="otp" inputmode="numeric" pattern="\d{6}" maxlength="6" required autocomplete="one-time-code" placeholder=" " />
+          <label for="tp-code" data-icon="shieldLock">Kode autentikasi</label>
+        </div>
+        <button class="glass-btn">Verifikasi<span data-icon="arrowRight"></span></button>
+        <button type="button" class="glass-link" data-back>Kembali</button>
+      </form>
+
+      <!-- Lupa kata sandi: atur ulang memakai aplikasi autentikator -->
+      <form id="recover-form" class="auth-step hidden">
+        <div class="glass-head">
+          <h2>Atur Ulang Kata Sandi</h2>
+          <p>Gunakan kode dari aplikasi autentikator yang terhubung dengan akun Anda.</p>
+        </div>
+        <div class="ff">
+          <input id="rc-user" name="username" required autocomplete="username" autocapitalize="none" placeholder=" " />
+          <label for="rc-user" data-icon="user">Nama pengguna</label>
+        </div>
+        <div class="ff">
+          <input id="rc-pass" name="newPassword" type="password" required minlength="10" autocomplete="new-password" placeholder=" " />
+          <label for="rc-pass" data-icon="lock">Kata sandi baru</label>
+          <small>Minimal 10 karakter, memuat huruf dan angka.</small>
+        </div>
+        <div class="ff">
+          <input id="rc-pass2" name="newPassword2" type="password" required minlength="10" autocomplete="new-password" placeholder=" " />
+          <label for="rc-pass2" data-icon="lock">Konfirmasi kata sandi baru</label>
+        </div>
+        <div class="ff">
+          <input id="rc-code" name="code" class="otp" inputmode="numeric" pattern="\d{6}" maxlength="6" required autocomplete="one-time-code" placeholder=" " />
+          <label for="rc-code" data-icon="shieldLock">Kode autentikasi</label>
+        </div>
+        <button class="glass-btn">Atur Ulang &amp; Masuk<span data-icon="arrowRight"></span></button>
+        <button type="button" class="glass-link" data-back>Kembali ke halaman masuk</button>
+        <p class="glass-note">Kehilangan aplikasi autentikator? Admin dapat meminta Owner mengatur ulang aksesnya. Untuk Owner, lihat bagian “Pemulihan akun Owner” di README.</p>
+      </form>
+
+      <!-- Aktivasi TOTP -->
+      <form id="enroll-form" class="auth-step hidden">
+        <div class="glass-head">
+          <h2>Aktivasi Dua Langkah</h2>
+          <p>Pindai kode QR dengan aplikasi autentikator, lalu masukkan 6 digit kode yang muncul.</p>
+        </div>
+        <div class="qr-box">
+          <img id="enroll-qr" alt="Kode QR autentikator" width="200" height="200" />
+          <div>
+            <div class="small">Kunci manual (simpan di tempat aman)</div>
+            <code id="enroll-secret" class="secret"></code>
+          </div>
+        </div>
+        <div id="new-password-fields" class="hidden">
+          <p class="warn-box">Anda masuk dengan kata sandi sementara. Tetapkan kata sandi baru sebelum melanjutkan.</p>
+          <div class="ff">
+            <input id="en-pass" name="newPassword" type="password" minlength="10" autocomplete="new-password" placeholder=" " />
+            <label for="en-pass" data-icon="lock">Kata sandi baru</label>
+          </div>
+          <div class="ff">
+            <input id="en-pass2" name="newPassword2" type="password" minlength="10" autocomplete="new-password" placeholder=" " />
+            <label for="en-pass2" data-icon="lock">Konfirmasi kata sandi baru</label>
+          </div>
+        </div>
+        <div class="ff">
+          <input id="en-code" name="code" class="otp" inputmode="numeric" pattern="\d{6}" maxlength="6" required autocomplete="one-time-code" placeholder=" " />
+          <label for="en-code" data-icon="shieldLock">Kode autentikasi</label>
+        </div>
+        <button class="glass-btn">Aktifkan &amp; Masuk<span data-icon="arrowRight"></span></button>
+      </form>
+
+      <p id="auth-error" class="auth-error hidden" role="alert"></p>
+    </div>
+    <p class="glass-foot">Akses terbatas untuk personel yang berwenang. Seluruh aktivitas tercatat dalam log sistem.<br />
+      © <span id="year"></span> Devanagari Studio</p>
+  </main>
+  <script src="icons.js"></script>
+  <script src="pw-toggle.js"></script>
+  <script src="smokey-bg.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

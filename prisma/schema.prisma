@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // ganti ke "postgresql" untuk produksi
+  url      = env("DATABASE_URL")
+}
+
+/// Akun sosial media yang terhubung.
+/// authType "cookie" = login lewat cookie sesi browser (diposting via browser headless)
+/// authType "token"  = token API resmi (adapter di src/platforms)
+model Account {
+  id               String       @id @default(cuid())
+  platform         String       // instagram | facebook | tiktok | x | threads
+  externalId       String       // id akun, diambil dari cookie (mis. ds_user_id, c_user, twid)
+  name             String
+  authType         String       @default("cookie")
+  cookiesEnc       String?      // cookie terenkripsi (AES-256-GCM), tidak pernah dikirim ke client
+  accessToken      String?
+  refreshToken     String?
+  tokenExpiresAt   DateTime?
+  sessionStatus    String       @default("unknown") // unknown | checking | active | expired | error
+  sessionMessage   String?
+  sessionCheckedAt DateTime?
+  profileUrl       String?      // tautan profil akun di platform, dibaca saat cek sesi
+  followers        Int?         // jumlah pengikut terakhir (dari pengambilan insight)
+  metricsAt        DateTime?    // terakhir kali insight akun ini diambil
+  metricsError     String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  targets          PostTarget[]
+  metrics          AccountMetric[]
+
+  @@unique([platform, externalId])
+}
+
+/// Satu konten yang ingin diunggah ke satu atau beberapa platform
+model Post {
+  id          String       @id @default(cuid())
+  title       String       @default("") // judul konten (internal, untuk riwayat)
+  caption     String
+  createdById String?
+  createdBy   User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  mediaJson   String       @default("[]") // JSON array MediaItem (lihat src/platforms/types.ts)
+  scheduledAt DateTime     // kapan harus diunggah
+  status      String       @default("scheduled") // scheduled | processing | done | partial | failed
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  targets     PostTarget[]
+}
+
+/// Status unggah per platform untuk sebuah Post
+model PostTarget {
+  id          String   @id @default(cuid())
+  postId      String
+  accountId   String
+  status      String   @default("pending") // pending | publishing | published | failed
+  attempts    Int      @default(0)
+  externalId  String?  // id postingan di platform
+  url         String?
+  error       String?
+  screenshot  String?  // path screenshot saat gagal (mode cookie), untuk debugging
+  optionsJson String   @default("{}") // opsi khusus platform
+  publishedAt DateTime? // waktu berhasil terbit
+  // Waktu proses unggah terakhir (untuk menampilkan lama posting di dasbor)
+  startedAt   DateTime? // mulai diproses (termasuk menunggu giliran browser)
+  finishedAt  DateTime? // selesai (berhasil atau gagal)
+  step        String?   // langkah yang sedang berjalan, null bila tidak sedang diunggah
+  stepsJson   String    @default("[]") // [{ name, ms }] lama tiap langkah
+  // Insight terbaru (null = platform tidak menyediakan angka tersebut)
+  views       Int?
+  likes       Int?
+  comments    Int?
+  shares      Int?
+  saves       Int?
+  metricsAt   DateTime?
+  updatedAt   DateTime @updatedAt
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  metrics     PostMetric[]
+
+  @@index([status])
+}
+
+/// Riwayat angka insight per postingan; tiap pengambilan menambah satu baris (untuk grafik pertumbuhan).
+model PostMetric {
+  id          String     @id @default(cuid())
+  targetId    String
+  views       Int?
+  likes       Int?
+  comments    Int?
+  shares      Int?
+  saves       Int?
+  collectedAt DateTime   @default(now())
+  target      PostTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@index([targetId, collectedAt])
+}
+
+/// Riwayat jumlah pengikut per akun.
+model AccountMetric {
+  id          String   @id @default(cuid())
+  accountId   String
+  followers   Int
+  collectedAt DateTime @default(now())
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, collectedAt])
+}
+
+/// Pengguna dashboard. role: owner (1 orang, kelola pengguna) | admin (maks. 2, kelola publikasi & akun)
+model User {
+  id                 String        @id @default(cuid())
+  username           String        @unique
+  displayName        String
+  role               String        @default("admin")
+  passwordHash       String        // scrypt: salt:hash (hex)
+  totpSecretEnc      String?       // secret TOTP terenkripsi (AES-256-GCM)
+  totpEnabled        Boolean       @default(false)
+  mustChangePassword Boolean       @default(false)
+  active             Boolean       @default(true)
+  failedLogins       Int           @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  sessions           AuthSession[]
+  activities         Activity[]
+  posts              Post[]
+}
+
+/// Sesi login dashboard. Cookie browser hanya berisi token acak; yang disimpan di sini hash-nya.
+model AuthSession {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  userId     String
+  expiresAt  DateTime
+  lastSeenAt DateTime @default(now())
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Log aktivitas pengguna & sistem, untuk pemantauan pekerjaan.
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String?  // null = aktivitas sistem (scheduler, cek sesi otomatis)
+  action    String   // mis. auth.login, post.create, account.expired, publish.success
+  detail    String   @default("")
+  level     String   @default("info") // info | warn | error
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+/// Pengaturan umum (nilai JSON), mis. key "cs.bot" = isi sapaan & menu bot WhatsApp
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+/// Klien yang menghubungi CS lewat WhatsApp
+model CsContact {
+  id            String      @id @default(cuid())
+  jid           String      @unique // alamat WhatsApp (nomor@s.whatsapp.net atau id@lid)
+  name          String      @default("") // nama profil WhatsApp klien
+  mode          String      @default("bot") // bot | admin (sedang ditangani admin, bot diam)
+  handoffAt     DateTime?
+  lastMessageAt DateTime    @default(now())
+  createdAt     DateTime    @default(now())
+  messages      CsMessage[]
+}
+
+/// Riwayat chat CS (masuk dari klien / keluar dari bot)
+model CsMessage {
+  id        String    @id @default(cuid())
+  contactId String
+  direction String // in | out
+  text      String
+  at        DateTime  @default(now())
+  contact   CsContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([contactId, at])
+}

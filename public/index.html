@@ -1,0 +1,533 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Devanagari Studio · Dasbor Publikasi</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-title">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><img src="logo.png" alt="" /></div>
+        <div class="sb-text">
+          <div class="brand-name">Devanagari Studio</div>
+          <div class="brand-sub">Pusat Publikasi Konten</div>
+        </div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-label">Operasional</div>
+      <button class="nav-item active" data-view="overview" data-icon="dashboard" title="Ruang Kendali"><span class="nav-text">Ruang Kendali</span></button>
+      <button class="nav-item" data-view="compose" data-icon="send" title="Publikasi Baru"><span class="nav-text">Publikasi Baru</span></button>
+      <button class="nav-item" data-view="posts" data-icon="history" title="Antrean &amp; Riwayat"><span class="nav-text">Antrean &amp; Riwayat</span></button>
+      <button class="nav-item" data-view="insights" data-icon="chart" title="Insight Konten"><span class="nav-text">Insight Konten</span></button>
+      <button class="nav-item" data-view="accounts" data-icon="users" title="Manajemen Akun"><span class="nav-text">Manajemen Akun</span><span id="nav-alert" class="nav-badge hidden"></span></button>
+      <button class="nav-item" data-view="cs" data-icon="whatsapp" title="CS WhatsApp"><span class="nav-text">CS WhatsApp</span><span id="nav-cs" class="nav-badge hidden"></span></button>
+      <div class="nav-section">
+        <div class="nav-label">Pengawasan</div>
+        <button class="nav-item" data-view="activity" data-icon="activity" title="Log Aktivitas"><span class="nav-text">Log Aktivitas</span></button>
+        <button class="nav-item owner-only hidden" data-view="users" data-icon="userShield" title="Manajemen Pengguna"><span class="nav-text">Manajemen Pengguna</span></button>
+        <button class="nav-item" data-view="security" data-icon="lock" title="Keamanan Akun"><span class="nav-text">Keamanan Akun</span></button>
+      </div>
+    </nav>
+    <div class="mode" id="mode"></div>
+    <button type="button" class="sb-toggle" id="sb-toggle" aria-controls="sidebar" aria-expanded="true">
+      <span class="sb-toggle-ic" data-icon="chevronsLeft"></span><span class="nav-text">Sembunyikan</span>
+    </button>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div id="alert-banner" class="alert-banner hidden" role="alert"></div>
+      <div class="user-chip">
+        <button type="button" class="btn icon-btn" id="theme-toggle"></button>
+        <div class="avatar" id="user-avatar" aria-hidden="true"></div>
+        <div>
+          <div id="user-name" class="user-name"></div>
+          <div id="user-role" class="muted small"></div>
+        </div>
+        <button class="btn" id="logout" data-icon="logout">Keluar</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============ RUANG KENDALI ============ -->
+      <section id="view-overview" class="view active">
+        <div class="page-head">
+          <div>
+            <h1 data-icon="dashboard">Ruang Kendali Operasional</h1>
+            <p class="muted">Pemantauan langsung seluruh proses publikasi, antrean, dan validasi sesi akun.</p>
+          </div>
+          <span class="live-dot">Langsung</span>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="overview-grid">
+          <div class="card office-card">
+            <canvas id="office" width="640" height="360" aria-label="Animasi ruang kerja sistem"></canvas>
+            <div class="office-legend" id="office-legend"></div>
+          </div>
+          <div class="side-stack">
+            <div class="card">
+              <h2 data-icon="zap">Sedang Dikerjakan</h2>
+              <div id="ov-working"></div>
+            </div>
+            <div class="card">
+              <h2 data-icon="layers">Antrean Publikasi</h2>
+              <div id="ov-queue"></div>
+            </div>
+            <div class="card">
+              <h2 data-icon="activity">Aktivitas Terkini</h2>
+              <div id="ov-recent" class="feed"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PUBLIKASI BARU ============ -->
+      <section id="view-compose" class="view">
+        <div class="page-head">
+          <div>
+            <h1 data-icon="send">Publikasi Baru</h1>
+            <p class="muted">Susun konten, tentukan kanal distribusi, lalu terbitkan sekarang atau sesuai jadwal.</p>
+          </div>
+        </div>
+        <div class="compose-grid">
+          <form id="compose-form" class="card">
+            <label class="field">
+              <span data-icon="type">Judul Konten <b class="req">wajib</b></span>
+              <input id="title" maxlength="120" required placeholder="Contoh: Peluncuran Produk Desember 2026" />
+              <small class="muted">Judul internal untuk keperluan arsip dan riwayat publikasi (tidak ikut diunggah).</small>
+            </label>
+            <div class="field caption-field">
+              <div class="caption-head">
+                <span data-icon="text">Keterangan (Caption)</span>
+                <div class="seg" role="radiogroup" aria-label="Cara mengisi caption">
+                  <label><input type="radio" name="caption-mode" value="manual" checked /> Manual</label>
+                  <label><input type="radio" name="caption-mode" value="ai" /> <span data-icon="sparkles">Dibuat AI</span></label>
+                </div>
+              </div>
+
+              <div id="ai-panel" class="ai-panel hidden">
+                <p id="ai-unavailable" class="warn-box hidden">Fitur caption AI belum aktif. Owner perlu mengisi <code>ANTHROPIC_API_KEY</code> pada file <code>.env</code> lalu menjalankan ulang server.</p>
+                <label class="field">
+                  <span>Arahan untuk AI <small class="muted">(opsional)</small></span>
+                  <textarea id="ai-brief" rows="3" maxlength="1500" placeholder="Contoh: Promo akhir tahun produk kopi literan, diskon 20% sampai 31 Desember, sasaran pekerja kantoran."></textarea>
+                </label>
+                <div class="ai-options">
+                  <label class="field">
+                    <span>Gaya bahasa</span>
+                    <select id="ai-tone">
+                      <option value="profesional">Profesional</option>
+                      <option value="santai">Santai</option>
+                      <option value="promosi">Promosi / Jualan</option>
+                      <option value="inspiratif">Inspiratif</option>
+                      <option value="lucu">Jenaka</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Bahasa</span>
+                    <select id="ai-lang">
+                      <option value="id">Indonesia</option>
+                      <option value="en">Inggris</option>
+                    </select>
+                  </label>
+                  <div class="ai-toggles">
+                    <label class="inline"><input type="checkbox" id="ai-hashtags" checked /> Tagar</label>
+                    <label class="inline"><input type="checkbox" id="ai-emoji" checked /> Emoji</label>
+                  </div>
+                </div>
+                <div class="row">
+                  <button type="button" id="ai-generate" class="btn primary" data-icon="sparkles">Buat Caption</button>
+                  <small id="ai-status" class="muted">AI memakai judul, arahan, foto yang diunggah, dan batas karakter platform tujuan.</small>
+                </div>
+              </div>
+
+              <textarea id="caption" rows="6" placeholder="Tuliskan keterangan konten…"></textarea>
+              <small id="caption-count" class="muted">0 karakter</small>
+            </div>
+
+            <div class="field">
+              <span data-icon="image">Materi Konten</span>
+              <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Pilih berkas foto atau video">
+                <input type="file" id="file-input" multiple accept="image/*,video/*" hidden />
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <p><b>Seret &amp; lepas</b> foto/video di sini, atau <u>pilih dari perangkat</u></p>
+                <small class="muted">Maksimal <span id="max-upload">500</span> MB per berkas · urutan berkas = urutan tampil</small>
+              </div>
+              <div id="media-grid" class="media-grid"></div>
+              <details class="url-add">
+                <summary>Tambahkan dari tautan (URL)</summary>
+                <div class="url-row">
+                  <select id="url-type">
+                    <option value="image">Gambar</option>
+                    <option value="video">Video</option>
+                  </select>
+                  <input id="url-input" type="url" placeholder="https://cdn.contoh.com/berkas.jpg" />
+                  <button type="button" class="btn" id="add-url">Tambahkan</button>
+                </div>
+              </details>
+            </div>
+
+            <div class="field">
+              <span data-icon="share">Kanal Distribusi</span>
+              <div id="target-list" class="target-list"></div>
+              <div id="session-warning" class="hidden warn-box"></div>
+            </div>
+
+            <div class="field">
+              <span data-icon="clock">Waktu Penerbitan</span>
+              <div class="row">
+                <label class="radio"><input type="radio" name="when" value="now" checked /> Terbitkan segera</label>
+                <label class="radio"><input type="radio" name="when" value="later" /> Jadwalkan</label>
+                <input type="datetime-local" id="scheduled-at" disabled />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn primary" id="submit-post">Terbitkan Sekarang</button>
+            </div>
+          </form>
+
+          <div class="card checks">
+            <h2 data-icon="listCheck">Validasi per Platform</h2>
+            <div id="checks"><p class="muted">Pilih kanal distribusi untuk menampilkan hasil validasi.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ANTREAN & RIWAYAT ============ -->
+      <section id="view-posts" class="view">
+        <div class="page-head">
+          <div>
+            <h1 data-icon="history">Antrean &amp; Riwayat Publikasi</h1>
+            <p class="muted">Arsip seluruh konten beserta status penerbitan di setiap kanal.</p>
+          </div>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="toolbar">
+          <input id="post-search" type="search" placeholder="Cari judul atau keterangan…" />
+          <select id="status-filter">
+            <option value="">Semua status</option>
+            <option value="scheduled">Terjadwal</option>
+            <option value="processing">Dalam proses</option>
+            <option value="done">Berhasil</option>
+            <option value="partial">Berhasil sebagian</option>
+            <option value="failed">Gagal</option>
+          </select>
+          <small class="muted">Pembaruan otomatis setiap 5 detik</small>
+        </div>
+        <div id="post-list"></div>
+      </section>
+
+      <!-- ============ INSIGHT ============ -->
+      <section id="view-insights" class="view">
+        <div class="page-head">
+          <div>
+            <h1 data-icon="chart">Insight Konten</h1>
+            <p class="muted">Kinerja konten yang sudah terbit: tayangan, interaksi, pengikut, dan waktu terbit terbaik.</p>
+          </div>
+        </div>
+        <div class="ins-filters">
+          <div class="seg" id="ins-range" role="radiogroup" aria-label="Periode">
+            <label><input type="radio" name="ins-days" value="7" /> 7 hari</label>
+            <label><input type="radio" name="ins-days" value="30" checked /> 30 hari</label>
+            <label><input type="radio" name="ins-days" value="90" /> 90 hari</label>
+          </div>
+          <select id="ins-platform" aria-label="Platform"><option value="">Semua platform</option></select>
+          <select id="ins-account" aria-label="Akun"><option value="">Semua akun</option></select>
+          <span class="ins-sync muted small" id="ins-sync"></span>
+          <button type="button" class="btn" id="ins-refresh" data-icon="refresh">Perbarui data</button>
+        </div>
+        <div id="ins-notice"></div>
+        <div class="kpis ins-kpis" id="ins-kpis"></div>
+
+        <div class="pf-tabs ins-tabs" role="tablist" aria-label="Bagian insight">
+          <button type="button" role="tab" class="pf-tab active" data-ins-tab="summary" aria-selected="true">Ringkasan &amp; Temuan</button>
+          <button type="button" role="tab" class="pf-tab" data-ins-tab="content" aria-selected="false">Konten</button>
+          <button type="button" role="tab" class="pf-tab" data-ins-tab="channels" aria-selected="false">Kanal &amp; Akun</button>
+          <button type="button" role="tab" class="pf-tab" data-ins-tab="team" aria-selected="false">Tim</button>
+          <button type="button" role="tab" class="pf-tab" data-ins-tab="value" aria-selected="false">Manfaat Data</button>
+        </div>
+
+        <!-- ---- Ringkasan & Temuan ---- -->
+        <div class="ins-panel" data-ins-panel="summary">
+          <div class="card ins-card">
+            <div class="ins-head"><h2 data-icon="sparkles">Temuan &amp; rekomendasi</h2><span class="muted small">dihitung otomatis dari data yang sudah masuk</span></div>
+            <div id="ins-findings" class="findings"></div>
+          </div>
+          <div class="card ins-card">
+            <div class="ins-head"><h2 data-icon="eye">Tayangan harian</h2><span class="muted small" id="ins-views-sub"></span></div>
+            <div class="viz" id="viz-views"></div>
+          </div>
+          <div class="ins-grid">
+            <div class="card ins-card">
+              <div class="ins-head"><h2 data-icon="heart">Interaksi harian</h2></div>
+              <div class="viz-legend" id="legend-inter"></div>
+              <div class="viz" id="viz-inter"></div>
+            </div>
+            <div class="card ins-card">
+              <div class="ins-head"><h2 data-icon="layers">Interaksi per platform</h2><span class="muted small">konten terbit dalam periode</span></div>
+              <div class="viz" id="viz-platform"></div>
+            </div>
+          </div>
+          <details class="card ins-card ins-data">
+            <summary>Tampilkan data harian dalam tabel</summary>
+            <div class="ins-table-wrap"><table class="table" id="ins-daily"></table></div>
+          </details>
+        </div>
+
+        <!-- ---- Konten ---- -->
+        <div class="ins-panel hidden" data-ins-panel="content">
+          <div class="ins-grid">
+            <div class="card ins-card">
+              <div class="ins-head"><h2 data-icon="image">Format konten</h2><span class="muted small">rata-rata interaksi per konten</span></div>
+              <div id="viz-format"></div>
+            </div>
+            <div class="card ins-card">
+              <div class="ins-head"><h2 data-icon="text">Panjang caption</h2><span class="muted small">rata-rata interaksi per konten</span></div>
+              <div id="viz-caption"></div>
+            </div>
+          </div>
+          <div class="ins-grid">
+            <div class="card ins-card">
+              <div class="ins-head"><h2 data-icon="calendarClock">Konten terbit per hari</h2><span class="muted small" id="ins-cadence-sub"></span></div>
+              <div class="viz" id="viz-cadence"></div>
+            </div>
+            <div class="card ins-card">
+              <div class="ins-head"><h2 data-icon="clock">Waktu terbit terbaik</h2><span class="muted small">rata-rata interaksi per konten (WIB)</span></div>
+              <div id="viz-heat"></div>
+            </div>
+          </div>
+          <div class="card ins-card">
+            <div class="ins-head"><h2 data-icon="trophy">Konten teratas</h2>
+              <span class="ins-head-tools"><span class="muted small" id="ins-top-sub"></span><button type="button" class="btn sm" id="ins-csv" data-icon="upload">Unduh CSV</button></span></div>
+            <div class="ins-table-wrap"><table class="table ins-table" id="ins-top"></table></div>
+          </div>
+        </div>
+
+        <!-- ---- Kanal & Akun ---- -->
+        <div class="ins-panel hidden" data-ins-panel="channels">
+          <div class="card ins-card">
+            <div class="ins-head"><h2 data-icon="layers">Perbandingan platform</h2><span class="muted small">konten terbit dalam periode</span></div>
+            <div class="ins-table-wrap"><table class="table ins-table" id="ins-platform-table"></table></div>
+          </div>
+          <div class="card ins-card">
+            <div class="ins-head"><h2 data-icon="users">Kinerja per akun</h2></div>
+            <div class="ins-table-wrap"><table class="table ins-table" id="ins-account-table"></table></div>
+          </div>
+          <div class="ins-grid">
+            <div class="card ins-card">
+              <div class="ins-head"><h2 data-icon="userPlus">Pengikut akun</h2></div>
+              <div id="ins-followers"></div>
+            </div>
+            <div class="card ins-card">
+              <div class="ins-head"><h2 data-icon="checkCircle">Keandalan publikasi</h2><span class="muted small">berhasil vs gagal per platform</span></div>
+              <div class="viz-legend" id="legend-rel"></div>
+              <div id="viz-reliability"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---- Tim ---- -->
+        <div class="ins-panel hidden" data-ins-panel="team">
+          <div class="card ins-card">
+            <div class="ins-head"><h2 data-icon="userCheck">Kinerja tim</h2><span class="muted small">publikasi per pembuat konten dalam periode</span></div>
+            <div id="viz-team"></div>
+            <div class="ins-table-wrap"><table class="table ins-table" id="ins-team-table"></table></div>
+          </div>
+        </div>
+
+        <!-- ---- Manfaat Data ---- -->
+        <div class="ins-panel hidden" data-ins-panel="value">
+          <div class="card ins-card">
+            <div class="ins-head"><h2 data-icon="sparkles">Apa yang bisa didapat pemilik akun &amp; perusahaan dari data ini</h2></div>
+            <div id="ins-value" class="value-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ MANAJEMEN AKUN ============ -->
+      <section id="view-accounts" class="view">
+        <div class="page-head">
+          <div>
+            <h1 data-icon="users">Manajemen Akun</h1>
+            <p class="muted">Kelola akun media sosial yang terhubung dan pantau validitas sesinya.</p>
+          </div>
+        </div>
+        <div class="compose-grid">
+          <div class="card">
+            <div class="list-head">
+              <h2 data-icon="link">Akun Terhubung</h2>
+              <input id="acc-search" type="search" placeholder="Cari nama, ID, atau platform…" />
+            </div>
+            <div class="pf-tabs" id="acc-tabs" role="tablist"></div>
+            <div id="account-list"></div>
+          </div>
+
+          <form id="account-form" class="card">
+            <h2 data-icon="plug">Hubungkan Akun</h2>
+            <p class="muted small">
+              Autentikasi menggunakan cookie sesi dari peramban yang telah masuk ke akun terkait. Memasukkan cookie
+              baru untuk akun yang sama akan memperbarui data akun tersebut.
+            </p>
+            <div class="field">
+              <span>Platform</span>
+              <div class="pf-tabs pf-picker" id="acc-platform-tabs" role="radiogroup" aria-label="Platform"></div>
+              <input type="hidden" name="platform" id="acc-platform" />
+            </div>
+            <label class="field"><span>Nama tampilan</span>
+              <input name="name" required placeholder="Contoh: Akun Resmi Perusahaan" />
+            </label>
+            <div class="field">
+              <span id="acc-cookie-title">Token login</span>
+              <div class="seg" role="radiogroup" aria-label="Metode pengisian cookie">
+                <label><input type="radio" name="cookie-mode" value="fields" checked /> Isi per token</label>
+                <label><input type="radio" name="cookie-mode" value="raw" /> Tempel lengkap (JSON / header)</label>
+              </div>
+              <div id="cookie-fields" class="cookie-fields"></div>
+              <textarea id="acc-cookies" class="hidden" rows="5" spellcheck="false" autocomplete="off"></textarea>
+            </div>
+            <details class="help">
+              <summary>Panduan pengambilan cookie</summary>
+              <p>Token wajib untuk platform ini: <b id="acc-required"></b></p>
+              <ol>
+                <li>Masuk ke <b id="acc-site"></b> melalui Google Chrome.</li>
+                <li><b>Isi per token:</b> tekan F12 → tab <i>Application</i> → <i>Cookies</i> →
+                  <code>https://www.<span id="acc-site2"></span></code>. Cari nama token pada kolom <i>Name</i>,
+                  lalu salin isi kolom <i>Value</i> ke kolom dengan judul yang sama.</li>
+                <li><b>Tempel lengkap:</b> gunakan ekstensi <i>Cookie-Editor</i> → <i>Export → JSON</i>,
+                  lalu pilih metode "Tempel lengkap".</li>
+              </ol>
+              <p class="muted small">Cookie memberikan akses penuh ke akun. Data disimpan dalam bentuk terenkripsi dan
+                tidak pernah ditampilkan kembali. Jangan keluar (logout) dari peramban asal karena cookie akan menjadi tidak berlaku.</p>
+            </details>
+            <div class="actions"><button class="btn primary">Simpan &amp; Validasi Sesi</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ CS WHATSAPP ============ -->
+      <section id="view-cs" class="view">
+        <div class="page-head">
+          <div>
+            <h1 data-icon="whatsapp">CS WhatsApp</h1>
+            <p class="muted">Klien membuka tautan CS, WhatsApp terbuka dengan pesan pembuka yang sudah terisi, lalu bot menyapa dan menawarkan menu.</p>
+          </div>
+        </div>
+        <div class="cs-grid">
+          <div class="cs-col">
+            <div class="card" id="cs-conn"></div>
+            <div class="card" id="cs-share"></div>
+            <div class="card">
+              <div class="list-head"><h2 data-icon="message">Percakapan Terbaru</h2>
+                <button type="button" class="btn" id="cs-chats-refresh" title="Muat ulang">Muat ulang</button></div>
+              <div id="cs-chats"></div>
+            </div>
+          </div>
+          <div class="cs-col">
+            <div class="card" id="cs-sim-card">
+              <div class="list-head"><h2 data-icon="bot">Simulator Chat</h2>
+                <button type="button" class="btn" id="cs-sim-reset">Mulai ulang</button></div>
+              <p class="muted small">Coba bot di sini tanpa mengirim apa pun ke WhatsApp. Memakai Pengaturan Bot di bawah, termasuk yang belum disimpan.</p>
+              <div class="wa-phone">
+                <div class="wa-top"><span class="wa-ava">DS</span><div><b id="cs-sim-name">Devanagari Studio</b><small>bot · membalas otomatis</small></div></div>
+                <div class="wa-chat" id="cs-sim-chat" aria-live="polite"></div>
+                <form class="wa-input" id="cs-sim-form">
+                  <input id="cs-sim-text" placeholder="Ketik pesan sebagai klien…" autocomplete="off" />
+                  <button class="btn primary" aria-label="Kirim">Kirim</button>
+                </form>
+              </div>
+            </div>
+            <form class="card" id="cs-form" novalidate></form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LOG AKTIVITAS ============ -->
+      <section id="view-activity" class="view">
+        <div class="page-head">
+          <div>
+            <h1 data-icon="activity">Log Aktivitas</h1>
+            <p class="muted">Jejak audit seluruh tindakan pengguna dan proses otomatis sistem.</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <select id="activity-level">
+            <option value="">Semua tingkat</option>
+            <option value="info">Informasi</option>
+            <option value="warn">Peringatan</option>
+            <option value="error">Kesalahan</option>
+          </select>
+          <input id="activity-search" type="search" placeholder="Cari aktivitas atau pengguna…" />
+        </div>
+        <div class="card table-card"><table class="table" id="activity-table"></table></div>
+      </section>
+
+      <!-- ============ MANAJEMEN PENGGUNA (OWNER) ============ -->
+      <section id="view-users" class="view">
+        <div class="page-head">
+          <div>
+            <h1 data-icon="userShield">Manajemen Pengguna</h1>
+            <p class="muted">Pengaturan hak akses personel. Owner bertanggung jawab atas seluruh akun Admin.</p>
+          </div>
+        </div>
+        <div class="compose-grid">
+          <div class="card">
+            <h2 data-icon="users">Daftar Pengguna</h2>
+            <div id="user-list"></div>
+          </div>
+          <form id="user-form" class="card" autocomplete="off">
+            <h2 data-icon="userPlus">Tambah Admin</h2>
+            <p class="muted small" id="admin-quota"></p>
+            <label class="field"><span>Nama lengkap</span><input name="displayName" required minlength="2" maxlength="60" /></label>
+            <label class="field"><span>Nama pengguna</span><input name="username" required pattern="[a-z0-9._\-]{3,32}" autocapitalize="none" /></label>
+            <label class="field"><span>Kata sandi sementara</span>
+              <div class="row nowrap">
+                <input name="password" required minlength="10" autocomplete="new-password" />
+                <button type="button" class="btn" id="gen-password">Buat acak</button>
+              </div>
+              <small class="muted">Sampaikan secara langsung kepada Admin. Pada saat masuk pertama, Admin wajib mengganti
+                kata sandi dan mengaktifkan autentikasi dua langkah.</small>
+            </label>
+            <div class="actions"><button class="btn primary">Tambahkan Admin</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ KEAMANAN AKUN ============ -->
+      <section id="view-security" class="view">
+        <div class="page-head">
+          <div>
+            <h1 data-icon="lock">Keamanan Akun</h1>
+            <p class="muted">Kelola kredensial akses Anda ke sistem.</p>
+          </div>
+        </div>
+        <form id="password-form" class="card narrow">
+          <h2 data-icon="key">Ubah Kata Sandi</h2>
+          <label class="field"><span>Kata sandi saat ini</span><input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+          <label class="field"><span>Kata sandi baru</span><input name="newPassword" type="password" required minlength="10" autocomplete="new-password" /></label>
+          <label class="field"><span>Konfirmasi kata sandi baru</span><input name="newPassword2" type="password" required minlength="10" autocomplete="new-password" /></label>
+          <label class="field"><span>Kode autentikasi (TOTP)</span><input name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" required autocomplete="one-time-code" /></label>
+          <p class="muted small">Setelah kata sandi diubah, seluruh sesi lain atas akun Anda akan diakhiri.</p>
+          <div class="actions"><button class="btn primary">Simpan Kata Sandi</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="icons.js"></script>
+  <script src="pw-toggle.js"></script>
+  <script src="office.js"></script>
+  <script src="motion.js"></script>
+  <script src="app.js"></script>
+  <script src="insights.js"></script>
+  <script src="cs.js"></script>
+</body>
+</html>
