@@ -944,7 +944,7 @@ async function loadAccounts() {
   renderChecks();
 }
 
-const isProblem = (a) => a.authType === "cookie" && ["expired", "error"].includes(a.sessionStatus);
+const isProblem = (a) => ["expired", "error"].includes(a.sessionStatus) && (a.authType === "cookie" || Boolean(a.oauthProvider));
 
 function renderAccTabs() {
   const count = (p) => state.accounts.filter((a) => a.platform === p).length;
@@ -973,7 +973,9 @@ function renderAccounts() {
   $("#account-list").innerHTML = list.length
     ? list
         .map((a) => {
-          const [label, cls] = a.authType === "token" ? ["Token API", "done"] : SESSION_LABEL[a.sessionStatus] ?? SESSION_LABEL.unknown;
+          const [label, cls] = a.oauthProvider
+            ? isProblem(a) ? ["Perlu ditautkan ulang", "failed"] : ["Tertaut · API resmi", "done"]
+            : a.authType === "token" ? ["Token API", "done"] : SESSION_LABEL[a.sessionStatus] ?? SESSION_LABEL.unknown;
           const checked = a.sessionCheckedAt ? ` · divalidasi ${esc(timeAgo(a.sessionCheckedAt))}` : "";
           return `<div class="acc acc-row ${isProblem(a) ? "problem" : ""}">
             <div class="acc-pf">${badge(a.platform)}</div>
@@ -984,7 +986,8 @@ function renderAccounts() {
               ${a.sessionMessage ? `<div class="err small">${esc(a.sessionMessage)}</div>` : ""}
             </div>
             <div class="acc-actions">
-              ${isProblem(a) ? `<button class="btn" data-renew="${esc(a.id)}">Perbarui cookie</button>` : ""}
+              ${a.oauthProvider ? `<button class="btn" data-relink="${esc(a.platform)}">Hubungkan ulang</button>` : ""}
+              ${isProblem(a) && a.authType === "cookie" ? `<button class="btn" data-renew="${esc(a.id)}">Perbarui cookie</button>` : ""}
               ${a.authType === "cookie" ? `<button class="btn" data-check="${esc(a.id)}" ${a.sessionStatus === "checking" ? "disabled" : ""}>Validasi sesi</button>` : ""}
               <button class="btn danger" data-del="${esc(a.id)}">Hapus</button>
             </div>
@@ -1004,9 +1007,11 @@ $("#acc-tabs").addEventListener("click", (e) => {
 $("#acc-search").addEventListener("input", renderAccounts);
 
 $("#account-list").addEventListener("click", async (e) => {
-  const { del, check, renew } = e.target.dataset ?? {};
+  const { del, check, renew, relink } = e.target.dataset ?? {};
   try {
-    if (renew) {
+    if (relink) {
+      await startLink(relink);
+    } else if (renew) {
       const a = state.accounts.find((x) => x.id === renew);
       selectPlatform(a.platform);
       $('#account-form [name="name"]').value = a.name;
@@ -1027,6 +1032,59 @@ $("#account-list").addEventListener("click", async (e) => {
     toast(err.message, true);
   }
 });
+
+// ---- Tautkan akun lewat API resmi (OAuth) ----
+
+async function loadLinkProviders() {
+  const { baseUrlReady, providers } = await api("/oauth/providers");
+  $("#link-buttons").innerHTML = providers
+    .map(
+      (p) => `<button type="button" class="link-btn" data-link="${esc(p.platform)}" ${p.configured ? "" : "disabled"}>
+        <span class="link-logo pf-${esc(p.platform)}">${esc(p.label.slice(0, 1))}</span>
+        <span class="link-text"><b>${esc(p.label)}</b><small>${esc(p.configured ? p.note : "Belum diatur oleh admin sistem")}</small></span>
+        <span class="link-go" aria-hidden="true">›</span>
+      </button>`,
+    )
+    .join("");
+  const setup = $("#link-setup");
+  const missing = !baseUrlReady || providers.some((p) => !p.configured);
+  setup.classList.toggle("hidden", !missing || state.me?.role !== "owner");
+  setup.textContent = !baseUrlReady
+    ? "Untuk mengaktifkan tombol ini, isi PUBLIC_BASE_URL (alamat https dasbor) dan ID/secret aplikasi developer tiap platform di file .env, lalu nyalakan ulang server."
+    : "Platform yang abu-abu belum punya ID/secret aplikasi developer di file .env.";
+}
+
+async function startLink(platform) {
+  const { url } = await api(`/oauth/${encodeURIComponent(platform)}/start`, { method: "POST" });
+  // Buka di tab yang sama: di HP, halaman izin platform bisa langsung membuka aplikasinya
+  location.assign(url);
+}
+
+$("#link-buttons").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-link]");
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  try {
+    await startLink(btn.dataset.link);
+  } catch (err) {
+    toast(err.message, true);
+    btn.disabled = false;
+  }
+});
+
+/** Hasil kembali dari halaman izin platform: ?linked=tiktok&n=1 atau ?link_error=... */
+function consumeLinkResult() {
+  const q = new URLSearchParams(location.search);
+  const linked = q.get("linked");
+  const error = q.get("link_error");
+  if (!linked && !error) return false;
+  history.replaceState(null, "", location.pathname);
+  if (linked) {
+    const n = Number(q.get("n") || 1);
+    toast(`${PLATFORM_LABEL[linked] ?? linked}: ${n > 1 ? `${n} akun` : "akun"} berhasil ditautkan`);
+  } else toast(error, true);
+  return true;
+}
 
 // ---- Formulir hubungkan akun: pemilihan platform per tab ----
 
@@ -1290,6 +1348,10 @@ async function init() {
 
   const [health, platforms] = await Promise.all([fetch("/health").then((r) => r.json()), api("/platforms")]);
   state.platforms = platforms;
+  if (health.csEnabled === false) {
+    document.querySelector('.nav-item[data-view="cs"]')?.classList.add("hidden");
+    window.loadCs = undefined;
+  }
   const mode = $("#mode");
   mode.textContent = health.dryRun ? "Mode uji (DRY_RUN): tidak ada konten yang dipublikasikan" : "Mode produksi: publikasi aktif";
   mode.className = "mode " + (health.dryRun ? "dry" : "live");
@@ -1301,6 +1363,8 @@ async function init() {
   $("#max-upload").textContent = maxUploadMb;
   await loadAccounts();
   loadAlerts();
+  loadLinkProviders().catch(() => {});
+  if (consumeLinkResult()) return showView("accounts");
 
   const start = location.hash.slice(1);
   const valid = [...document.querySelectorAll(".nav-item")].some((b) => b.dataset.view === start && !b.classList.contains("hidden"));

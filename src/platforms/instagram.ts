@@ -18,8 +18,9 @@ export class InstagramAdapter implements PlatformAdapter {
     supportsVideo: true,
   };
 
+  private host = "https://graph.facebook.com";
   private get base() {
-    return `https://graph.facebook.com/${config.meta.graphVersion}`;
+    return `${this.host}/${config.meta.graphVersion}`;
   }
 
   validate(input: PublishInput) {
@@ -27,6 +28,13 @@ export class InstagramAdapter implements PlatformAdapter {
   }
 
   async publish(acc: AccountCredentials, input: PublishInput): Promise<PublishResult> {
+    // Instagram API dengan login Instagram (tombol Hubungkan) → graph.instagram.com; token via Facebook → graph.facebook.com
+    const self = Object.create(this) as this;
+    self.host = acc.provider === "instagram_login" ? "https://graph.instagram.com" : "https://graph.facebook.com";
+    return self.publishWith(acc, input);
+  }
+
+  private async publishWith(acc: AccountCredentials, input: PublishInput): Promise<PublishResult> {
     const { media, caption } = input;
     let containerId: string;
 

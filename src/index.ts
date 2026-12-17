@@ -5,6 +5,8 @@ import { authRouter, usersRouter } from "./auth/routes.js";
 import { requireAuth } from "./auth/session.js";
 import { csPublicRouter, csRouter } from "./api/cs.js";
 import { router } from "./api/routes.js";
+import { oauthApiRouter, oauthCallbackRouter } from "./oauth/routes.js";
+import { startTokenRefresher } from "./services/tokens.js";
 import { closeBrowser } from "./browser/runtime.js";
 import { config } from "./config.js";
 import { startInsightMonitor } from "./services/insights.js";
@@ -37,25 +39,38 @@ app.use("/screenshots", requireAuth, express.static(path.join(config.dataDir, "s
 app.use("/uploads", requireAuth, express.static(UPLOAD_DIR));
 
 app.get("/health", (_req, res) =>
-  res.json({ ok: true, dryRun: config.dryRun, headless: config.browser.headless, maxUploadMb: config.maxUploadMb }),
+  res.json({
+    ok: true,
+    dryRun: config.dryRun,
+    headless: config.browser.headless,
+    maxUploadMb: config.maxUploadMb,
+    csEnabled: config.csEnabled,
+  }),
 );
 app.use("/api/auth", authRouter);
 app.use("/api/users", requireAuth, usersRouter);
-app.use("/api/cs-public", csPublicRouter); // halaman CS publik (tanpa login)
-app.use("/api/cs", requireAuth, csRouter);
+if (config.csEnabled) {
+  app.use("/api/cs-public", csPublicRouter); // halaman CS publik (tanpa login)
+  app.use("/api/cs", requireAuth, csRouter);
+}
+app.use("/api/oauth", requireAuth, oauthApiRouter);
 app.use("/api", requireAuth, router);
-// Halaman CS untuk klien: /cs
-app.get("/cs", (_req, res) => res.sendFile(path.resolve("public/cs.html")));
-// Tautan pendek: /wa → wa.me dengan pesan pembuka terisi
-app.get("/wa", async (_req, res, next) => {
-  try {
-    const link = waLink(await getBotConfig());
-    if (link) res.redirect(302, link);
-    else res.redirect(302, "/cs");
-  } catch (e) {
-    next(e);
-  }
-});
+// Platform mengarahkan balik ke sini setelah anggota menekan "Izinkan" (tombol Hubungkan akun)
+app.use("/oauth", oauthCallbackRouter);
+if (config.csEnabled) {
+  // Halaman CS untuk klien: /cs
+  app.get("/cs", (_req, res) => res.sendFile(path.resolve("public/cs.html")));
+  // Tautan pendek: /wa → wa.me dengan pesan pembuka terisi
+  app.get("/wa", async (_req, res, next) => {
+    try {
+      const link = waLink(await getBotConfig());
+      if (link) res.redirect(302, link);
+      else res.redirect(302, "/cs");
+    } catch (e) {
+      next(e);
+    }
+  });
+}
 
 const onError: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError)
@@ -70,7 +85,9 @@ app.listen(config.port, () => {
   startScheduler();
   startSessionMonitor();
   startInsightMonitor();
-  startWhatsAppIfLinked();
+  if (config.csEnabled) startWhatsAppIfLinked();
+  else log.info("CS WhatsApp dimatikan (CS_WHATSAPP_ENABLED=false)");
+  startTokenRefresher();
 });
 
 for (const sig of ["SIGINT", "SIGTERM"] as const) {

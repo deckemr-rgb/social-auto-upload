@@ -371,10 +371,21 @@
             <div id="account-list"></div>
           </div>
 
-          <form id="account-form" class="card">
-            <h2 data-icon="plug">Hubungkan Akun</h2>
+          <div class="acc-side">
+          <div id="link-card" class="card">
+            <h2 data-icon="link">Tautkan Akun</h2>
             <p class="muted small">
-              Autentikasi menggunakan cookie sesi dari peramban yang telah masuk ke akun terkait. Memasukkan cookie
+              Cara termudah, bisa dari HP. Tekan platformnya, masuk di aplikasi atau halaman resminya, lalu tekan
+              <b>Izinkan</b>. Tanpa cookie, kata sandi, atau kode OTP di dasbor ini, dan tidak perlu diulang saat sesi habis.
+            </p>
+            <div id="link-buttons" class="link-buttons"></div>
+            <p id="link-setup" class="muted small hidden"></p>
+          </div>
+
+          <form id="account-form" class="card">
+            <h2 data-icon="plug">Hubungkan Lewat Cookie</h2>
+            <p class="muted small">
+              Cara lama untuk admin di laptop/PC. Autentikasi menggunakan cookie sesi dari peramban yang telah masuk ke akun terkait. Memasukkan cookie
               baru untuk akun yang sama akan memperbarui data akun tersebut.
             </p>
             <div class="field">
@@ -410,6 +421,7 @@
             </details>
             <div class="actions"><button class="btn primary">Simpan &amp; Validasi Sesi</button></div>
           </form>
+          </div>
         </div>
       </section>
 

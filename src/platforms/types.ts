@@ -21,6 +21,8 @@ export interface PublishInput {
 export interface AccountCredentials {
   externalId: string;
   accessToken: string;
+  /** asal token OAuth (Account.oauthProvider), mis. "instagram_login" memakai graph.instagram.com */
+  provider?: string | null;
 }
 
 export interface PublishResult {

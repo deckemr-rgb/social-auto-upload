@@ -5,6 +5,7 @@ import { step, timeSteps } from "../browser/timing.js";
 import { config } from "../config.js";
 import { db } from "../db.js";
 import { getAdapter } from "../platforms/registry.js";
+import { accessTokenFor } from "./tokens.js";
 import type { MediaItem, PublishInput, PublishResult } from "../platforms/types.js";
 import { ApiError } from "../utils/http.js";
 import { logger } from "../utils/logger.js";
@@ -124,8 +125,9 @@ async function runTarget(account: Account, input: PublishInput, targetId: string
   if (account.authType === "token") {
     step("Mengirim lewat API");
     try {
+      const accessToken = await accessTokenFor(account);
       const result: PublishResult = await getAdapter(account.platform).publish(
-        { externalId: account.externalId, accessToken: account.accessToken ?? "" },
+        { externalId: account.externalId, accessToken, provider: account.oauthProvider },
         input,
       );
       return { result };

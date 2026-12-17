@@ -9,7 +9,7 @@ datasource db {
 
 /// Akun sosial media yang terhubung.
 /// authType "cookie" = login lewat cookie sesi browser (diposting via browser headless)
-/// authType "token"  = token API resmi (adapter di src/platforms)
+/// authType "token"  = token API resmi (adapter di src/platforms), diisi manual atau lewat tombol Hubungkan (OAuth)
 model Account {
   id               String       @id @default(cuid())
   platform         String       // instagram | facebook | tiktok | x | threads
@@ -20,6 +20,11 @@ model Account {
   accessToken      String?
   refreshToken     String?
   tokenExpiresAt   DateTime?
+  refreshExpiresAt DateTime?    // batas umur refresh token (mis. TikTok 180 hari)
+  /// Asal token OAuth: tiktok | instagram_login | facebook_page | threads | x. null = token diisi manual / cookie
+  oauthProvider    String?
+  linkedById       String?      // pengguna dasbor yang menautkan akun ini
+  linkedBy         User?        @relation(fields: [linkedById], references: [id], onDelete: SetNull)
   sessionStatus    String       @default("unknown") // unknown | checking | active | expired | error
   sessionMessage   String?
   sessionCheckedAt DateTime?
@@ -128,6 +133,7 @@ model User {
   sessions           AuthSession[]
   activities         Activity[]
   posts              Post[]
+  linkedAccounts     Account[]
 }
 
 /// Sesi login dashboard. Cookie browser hanya berisi token acak; yang disimpan di sini hash-nya.

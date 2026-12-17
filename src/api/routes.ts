@@ -41,6 +41,8 @@ const accountPublic = {
   sessionMessage: true,
   sessionCheckedAt: true,
   profileUrl: true,
+  oauthProvider: true,
+  tokenExpiresAt: true,
   createdAt: true,
 } as const;
 

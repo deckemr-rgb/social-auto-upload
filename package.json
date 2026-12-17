@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "owner:reset": "tsx src/cli/reset-owner.ts"
+    "owner:reset": "tsx src/cli/reset-owner.ts",
+    "owner:create": "tsx src/cli/create-owner.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

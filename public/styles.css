@@ -1102,3 +1102,25 @@ details.pt-time li b { font-weight: 500; text-align: right; color: var(--text); 
 [data-theme="dark"] .wa-msg time { color: #8696a0; }
 [data-theme="dark"] .wa-note { background: #2a2f1c; color: #f1df9a; }
 [data-theme="dark"] .wa-top { background: #1f2c34; }
+
+/* ---- Tautkan akun (OAuth API resmi) ---- */
+.acc-side { display: grid; gap: 20px; align-content: start; min-width: 0; }
+.link-buttons { display: grid; gap: 10px; margin-top: 12px; }
+.link-btn {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px;
+  font: inherit; text-align: left; color: var(--text); cursor: pointer;
+  background: rgba(255, 255, 255, .55); border: 1px solid var(--border); border-radius: 12px;
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.link-btn:hover:not(:disabled) { border-color: var(--primary); box-shadow: 0 4px 14px rgba(11, 79, 138, .12); transform: translateY(-1px); }
+.link-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.link-btn:disabled { opacity: .5; cursor: not-allowed; }
+.link-logo {
+  flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 16px;
+}
+.link-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.link-text small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.link-go { flex: none; font-size: 22px; color: var(--muted); }
+[data-theme="dark"] .link-btn { background: rgba(15, 23, 42, .45); }
+@media (max-width: 720px) { .link-btn { min-height: 64px; } }
