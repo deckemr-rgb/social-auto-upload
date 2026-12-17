@@ -1,0 +1,120 @@
+/* =====================================================================
+   TEMA NATAL (SEMENTARA)
+   Untuk mematikan: hapus baris <link href="xmas/christmas.css"> dan
+   <script src="xmas/christmas.js"> di index.html, login.html, cs.html.
+   ===================================================================== */
+
+/* ---- dasbor ---- */
+html body:not(.auth-body) {
+  background: #f3f8fc url("bg-light.svg") center bottom / cover no-repeat fixed;
+}
+html[data-theme="dark"] body:not(.auth-body) {
+  background: #071225 url("bg-dark.svg") center bottom / cover no-repeat fixed;
+}
+.main-col { position: relative; z-index: 1; }
+.topbar { background: rgba(255, 255, 255, .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+html[data-theme="dark"] .topbar { background: rgba(9, 20, 36, .72); }
+
+/* untaian lampu di bawah bilah atas */
+.topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 8px; pointer-events: none;
+  background:
+    radial-gradient(circle at 10px 4px, #d6303f 0 3px, transparent 3.5px) 0 0 / 80px 8px repeat-x,
+    radial-gradient(circle at 30px 4px, #e8b23a 0 3px, transparent 3.5px) 0 0 / 80px 8px repeat-x,
+    radial-gradient(circle at 50px 4px, #2f8a5c 0 3px, transparent 3.5px) 0 0 / 80px 8px repeat-x,
+    radial-gradient(circle at 70px 4px, #2ea7e6 0 3px, transparent 3.5px) 0 0 / 80px 8px repeat-x;
+  animation: xmas-twinkle 2.4s ease-in-out infinite alternate;
+}
+@keyframes xmas-twinkle { from { opacity: .55; } to { opacity: 1; } }
+
+/* lencana ucapan */
+.xmas-greet {
+  display: inline-flex; align-items: center; gap: 6px; margin-right: auto;
+  padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  color: #9f1d2b; background: linear-gradient(90deg, #fff1f2, #f0fdf4); border: 1px solid #fecdd3;
+}
+html[data-theme="dark"] .xmas-greet { color: #fecdd3; background: linear-gradient(90deg, rgba(127, 29, 45, .45), rgba(20, 83, 45, .45)); border-color: rgba(254, 205, 211, .25); }
+
+/* topi santa kecil di logo */
+.brand-mark { position: relative; overflow: visible; }
+.brand-mark::after {
+  content: ""; position: absolute; top: -11px; right: -9px; width: 26px; height: 22px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M3 17 C6 6 14 1 22 4 L19 9 C16 8 12 11 11 17 Z' fill='%23d6303f'/%3E%3Crect x='1' y='15' width='13' height='5' rx='2.5' fill='%23fff' stroke='%23e2e8f0' stroke-width='.6'/%3E%3Ccircle cx='21.5' cy='5' r='3' fill='%23fff' stroke='%23e2e8f0' stroke-width='.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(14deg);
+}
+body.sb-collapsed .sidebar .brand-mark::after { top: -9px; right: -7px; width: 22px; height: 18px; }
+
+/* ---- kanvas salju ---- */
+#xmas-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.auth-body #xmas-snow { z-index: 1; }
+
+/* ---- halaman masuk: latar putih bergradasi ---- */
+.auth-body {
+  color: #fff;
+  background: #f3f8fc url("bg-light.svg") center bottom / cover no-repeat fixed;
+}
+.auth-body #smokey, .auth-body .smokey-blur { display: none; }
+.auth-card.glass {
+  background: linear-gradient(160deg, rgba(15, 31, 61, .86), rgba(23, 43, 82, .80));
+  border-color: rgba(255, 255, 255, .35);
+  box-shadow: 0 25px 50px -12px rgba(15, 31, 61, .45);
+  position: relative;
+}
+.auth-card.glass::before {
+  content: "Selamat Natal & Tahun Baru"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  padding: 4px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: #fff; background: linear-gradient(90deg, #d6303f, #b91c2c 50%, #2f8a5c 50.1%, #1b5e3d);
+  box-shadow: 0 4px 12px rgba(15, 31, 61, .25);
+}
+.glass-foot { color: #475569; }
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar::after { animation: none; opacity: 1; }
+}
+@media (max-width: 640px) {
+  .xmas-greet { display: none; }
+}
+
+/* halaman publik /cs (gelap mengikuti pengaturan sistem) */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) body:not(.auth-body) { background: #071225 url("bg-dark.svg") center bottom / cover no-repeat fixed; }
+}
+body > main { position: relative; z-index: 1; }
+
+/* ---- panel kaca transparan bergradasi: latar tetap terlihat di balik kartu ---- */
+html body:not(.auth-body) {
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, .66) 0%, rgba(255, 255, 255, .40) 55%, rgba(236, 246, 255, .34) 100%);
+  --glass-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .58));
+  --glass-border: rgba(255, 255, 255, .75);
+  --glass-shadow: 0 1px 2px rgba(10, 46, 87, .05), 0 8px 24px rgba(10, 46, 87, .08);
+}
+html[data-theme="dark"] body:not(.auth-body) {
+  --glass-bg: linear-gradient(145deg, rgba(16, 32, 56, .66) 0%, rgba(12, 26, 46, .44) 55%, rgba(20, 40, 70, .36) 100%);
+  --glass-bg-strong: linear-gradient(180deg, rgba(11, 23, 41, .80), rgba(11, 23, 41, .62));
+  --glass-border: rgba(148, 180, 220, .18);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 8px 24px rgba(0, 0, 0, .25);
+}
+html body:not(.auth-body) :is(.card, .stat, .post, .empty, .kpi) {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(7px) saturate(150%);
+  -webkit-backdrop-filter: blur(7px) saturate(150%);
+}
+html body:not(.auth-body) .kpi:hover { box-shadow: var(--glass-shadow), 0 10px 28px rgba(10, 46, 87, .10); }
+html body:not(.auth-body) :is(.sidebar, .sb-toggle) {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+}
+html body:not(.auth-body) .sidebar { z-index: 2; }
+html body:not(.auth-body) .table th { background: rgba(255, 255, 255, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html[data-theme="dark"] body:not(.auth-body) .table th { background: rgba(11, 23, 41, .6); }
+html body:not(.auth-body) .table td { border-bottom-color: rgba(148, 163, 184, .25); }
+/* kartu ruang kendali tetap gelap (teks legendanya terang), tapi tembus pandang */
+html body:not(.auth-body) .office-card {
+  background: linear-gradient(145deg, rgba(11, 19, 36, .86), rgba(15, 31, 61, .70) 60%, rgba(23, 43, 82, .62));
+  border-color: rgba(255, 255, 255, .18);
+}
+html body:not(.auth-body) .office-legend, html body:not(.auth-body) .office-legend * { color: #cbd5e1; }
